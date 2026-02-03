@@ -1,0 +1,105 @@
+# Spiking CNN BSD Configuration - WIDENED Shallow CNN with MaxPooling
+# Three-term loss with MSE + InfoNCE dynamic scheduling  
+
+method:
+  method: "BSD"
+  architecture: "cnn_pool"
+  task: "classification"
+  fw_bn: 2
+  bw_bn: 2
+  bias_init: "zero"
+  bn_affine: 1
+
+dataset:
+  dataset: "CIFAR10"
+  batchsize: 128  # Reduced batch size for wider architecture (7x parameters)
+  accumulation_steps: 1
+  num_chn: 3
+
+training:
+  epochs: 100
+  lr_F: 0.001
+  lr_B: 0.001
+  wd_F: 0.000001
+  wd_B: 0.000001
+  mmt_F: 0.8
+  mmt_B: 0.8
+  
+  # Learning rate scheduling
+  warmup: 30
+  tmax: 70
+  eta_min: 0
+  
+  # Optimizer
+  optimizer: "AdamW"
+  beta1: 0.9
+  beta2: 0.95
+  eps: 0.00000001
+  
+  # Gradient processing
+  GradC: 0
+  grad_clip_F: 0.3
+  grad_clip_B: 0.3
+  
+  # Loss scaling
+  loss_scale_C: 0
+  loss_scale_ssl: 0
+  filter_target: 0.0
+  
+  # Training settings
+  seed: 12042
+  patience: 100
+  
+  # Three-Term Loss Configuration
+  use_three_term_loss: true   # (diserted, but keep true)
+  three_term_inv_weight: 25.0
+  three_term_var_weight: 0.0
+  three_term_cov_weight: 0.0
+  three_term_gamma: 1.0
+  three_term_infonce_temperature: 0.1
+  three_term_mse_start_ratio: 0.0
+  three_term_mse_end_ratio: 0.0
+  
+  # ReCo (Relaxed Contrastive) Loss Configuration (标准余弦相似度InfoNCE替代)
+  three_term_use_relaxed_contrastive: true  # true: use ReCo loss, false: use InfoNCE
+  three_term_reco_lambda: 0.6                # λ parameter for ReCo loss balancing positive/negative terms
+  
+  # WandB Configuration
+  use_wandb: true
+  wandb_project: "bidistill-spiking-cnn"
+  wandb_run_name: null
+  wandb_tags: ["cifar10", "spiking_cnn", "reco", "no readout", "wide"]
+
+# Data Augmentation Configuration
+augmentation:
+  use_augment: true
+  augment_magnitude: 4
+
+# Label Encoding Configuration (optional)  
+label_encoding:
+  use_label_encoding: false
+  encoding_dim: 128
+  encoding_sparsity: 0.9
+
+spiking:
+  # Spiking parameters
+  time_steps: 4
+  tau: 2.0
+  v_threshold_forward: 0.6
+  v_threshold_backward: 0.6
+  atan_alpha: 2.0
+  
+  # Pre-LIF feature configuration
+  use_prelif_for_loss: true  # true: use pre-LIF float values for loss, false: use LIF spikes for loss
+  
+  # Backend
+  backend: "cupy"
+  
+  # Readout system
+  use_spike_readout: false
+  readout_expand_factor: 0.0625
+
+noise_training:
+  use_noise_training: false
+  noise_mean: 0.0
+  noise_std: 0.05

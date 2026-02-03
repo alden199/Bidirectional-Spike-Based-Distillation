@@ -1,0 +1,95 @@
+# Spiking RNN Backpropagation Training Configuration
+# For standard BP-trained Spiking RNN 
+
+# Dataset configuration
+dataset:
+  dataset: "pems-bay"                     # Dataset name: 'electricity', 'metr-la', 'pems-bay', or 'harry_potter'
+  max_days_per_user: null                 # Maximum number of days of data per user (null for all data)
+  seq_len: 32                            # Sequence length for RNN input
+  batchsize: 64                          # Batch size for training
+  train_ratio: 0.85                      # Training data ratio (validation = 1 - train_ratio)
+  num_workers: 0                         # Number of data loader workers
+
+# Model architecture
+model:
+  hidden_size: 300                       # Hidden layer size for RNN
+  num_layers: 1                          # Number of RNN layers
+  cell_type: "vanilla"                      # RNN cell type: 'vanilla', 'lstm', 'gru'
+
+# Training configuration
+training:
+  epochs: 100                            # Number of training epochs
+  optimizer: "AdamW"                     # Optimizer: SGD, Adam, or AdamW
+  lr: 0.001                             # Learning rate
+  weight_decay: 0.0                     # Weight decay (L2 regularization)
+  momentum: 0.9                          # Momentum for SGD
+  grad_clip: 1.0                         # Gradient clipping threshold (0 to disable)
+
+# Learning rate scheduler
+scheduler:
+  lr_scheduler: "cosine"                 # Scheduler type: "none", "step", "cosine"
+  tmax: 50                              # Cosine annealing T_max (0 disables cosine)
+  eta_min: 0.0                          # Cosine annealing minimum learning rate
+  lr_step_size: 30                      # Step size for StepLR (epochs)
+  lr_gamma: 0.5                         # Learning rate decay factor for StepLR
+
+# Early stopping
+early_stopping:
+  early_stopping: true                   # Enable early stopping
+  patience: 15                          # Number of epochs to wait for improvement
+
+# Spiking neural network parameters
+spiking:
+  time_steps: 4                         # Number of simulation time steps
+  tau: 2.0                              # LIF neuron time constant
+  v_threshold: 1.0                      # LIF threshold voltage
+  atan_alpha: 2.0                       # ATan surrogate function alpha parameter
+  backend: "torch"                      # Backend for spiking neurons: "torch" or "cupy"
+  amp: false                            # Use automatic mixed precision (with cupy)
+
+# Regularization (optional)
+regularization:
+  l1_weight: 0.0                        # L1 regularization weight
+  l2_weight: 0.0                        # L2 regularization weight
+  firing_rate_weight: 0.0               # Firing rate regularization weight
+  target_firing_rate: 0.1               # Target firing rate for neurons
+
+# WandB logging
+wand:
+  use_wandb: true                       # Enable wandb logging
+  wandb_project: "spiking-rnn-bp"       # WandB project name
+  wandb_name: null                      # WandB run name (auto-generated if null)
+  wandb_tags: ["spiking", "rnn", "bp"]  # WandB tags
+  wandb_notes: "Standard BP training for Spiking RNN"  # Run notes
+
+# Model saving
+others:
+  save_model: true                      # Save best model checkpoint
+
+  # Random seed
+  seed: 42                              # Random seed for reproducibility
+
+# Dataset-specific configurations (uncomment as needed)
+
+# For electricity dataset:
+# dataset: "electricity"
+# input_size: 320
+# hidden_size: 256
+
+# For metr-la dataset:
+# dataset: "metr-la" 
+# input_size: 206
+# hidden_size: 256
+
+# For pems-bay dataset:
+# dataset: "pems-bay"
+# input_size: 324
+# hidden_size: 256
+
+# For harry_potter dataset (text classification):
+# dataset: "harry_potter"
+# cell_type: "lstm"
+# num_layers: 2
+# hidden_size: 512
+# lr: 0.0005
+# epochs: 50

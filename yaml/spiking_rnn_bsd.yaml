@@ -1,0 +1,109 @@
+# Spiking RNN Configuration Template
+# Generated based on main_spiking_rnn.py arguments
+
+# Method configuration
+method:
+  method: "BSD"                      # Training method: BSD or BP
+  architecture: "rnn"                # Model architecture type
+  weight_init: "default"             # Weight initialization: default, normal, xavier, kaiming
+  device: "cuda"
+  init_mean: 0.0                     # Mean for normal initialization
+  init_std: 0.05                     # Standard deviation for normal initialization
+  bias_init: "zero"                  # Bias initialization method
+  GradC: 0                          # Gradient centralization (0 or 1)
+
+# Dataset configuration
+dataset:
+  dataset: "pems-bay"             # Dataset name 'electricity', 'metr-la', 'pems-bay', or 'harry_potter'
+  # data_path: "./data/electricity.csv" # Path to electricity dataset
+  max_days_per_user: null               # Maximum number of days of data per user (null for all data)
+  seq_len: 32                        # Sequence length for RNN input (default 24 hours)
+  # target_col: "OT"                   # Target column name in dataset
+  batchsize: 64                      # Batch size for training
+  train_ratio: 0.85                   # Training data ratio
+  # val_ratio: 0.1                    # Validation data ratio  
+  # test_ratio: 0.1                  # Test data ratio
+  num_workers: 0                     # Number of data loader workers (0 for Windows compatibility)
+
+# Training configuration
+training:
+  epochs: 100                        # Number of training epochs
+  optimizer: "AdamW"                   # Optimizer: SGD, Adam, or AdamW
+  lr_F: 0.00015                        # Forward network learning rate
+  lr_B: 0.00015                       # Backward network learning rate
+  wd_F: 0.0                          # Forward network weight decay
+  wd_B: 0.0                          # Backward network weight decay
+  mmt_F: 0.9                         # Forward network momentum (for SGD)
+  mmt_B: 0.9                         # Backward network momentum (for SGD)
+  fw_bn: 0                           # Forward batch normalization (0=disabled, 1=input, 2=hidden)
+  bw_bn: 0                           # Backward batch normalization (0=disabled, 1=hidden, 2=output)
+  grad_clip_F: 1.0                   # Forward gradient clipping threshold
+  grad_clip_B: 1.0                   # Backward gradient clipping threshold
+  warmup: 0                          # Number of warmup steps
+  filter_target: 0.0                 # Filter target parameter
+  loss_scale_C: 0.2                  # BSD loss scale factor
+  loss_scale_ssl: 0.2                # SSL loss scale factor
+  seed: 37                           # Random seed for reproducibility
+
+# Learning rate scheduler configuration
+scheduler:
+  lr_scheduler: "cosine"               # Scheduler type: none, step, cosine
+  tmax: 10                            # Cosine annealing T_max (0 disables cosine)
+  eta_min: 0.0                       # Cosine annealing minimum learning rate
+  lr_step_size: 1                    # Step size for StepLR (epochs)
+  lr_gamma: 0.2                      # Learning rate decay factor for StepLR
+
+# Early stopping configuration
+early_stopping:
+  early_stopping: False             # Enable early stopping
+  patience: 10                       # Number of epochs to wait for improvement
+
+# Data augmentation configuration (currently disabled for RNN)
+augmentation:
+  use_augment: false                 # Enable data augmentation
+  augment_magnitude: 4               # RandAugment magnitude (0-30)
+
+# Three-Term Loss Configuration
+three_term_loss:
+  use_three_term_loss: true         # Use three-term loss (diserted, but keep true)
+  three_term_inv_weight: 25.0         # Invariance (alignment) weight
+  three_term_var_weight: 0.0         # Variance regularization weight
+  three_term_cov_weight: 0.0         # Covariance regularization weight
+  three_term_gamma: 1.0              # Variance threshold
+  three_term_infonce_temperature: 0.1 # InfoNCE temperature parameter
+  three_term_mse_start_ratio: 0.0    # Initial MSE ratio (1.0 = 100% MSE)
+  three_term_mse_end_ratio: 0.0      # Final MSE ratio (0.0 = 0% MSE)
+  three_term_use_relaxed_contrastive: true  # true: use ReCo loss, false: use InfoNCE
+  three_term_reco_lambda: 0.6 
+  target_loss_ratio: 1
+
+# Spiking neural network specific parameters
+spiking:
+  tau: 2.0                           # LIF neuron time constant
+  time_steps: 4                      # Number of simulation time steps
+  v_threshold_forward: 0.8           # Forward network LIF threshold voltage
+  v_threshold_backward: 0.8          # Backward network LIF threshold voltage
+  atan_alpha: 2.0                    # ATan surrogate function alpha parameter
+  backend: "torch"                    # Backend for spiking neurons: torch or cupy
+  amp: false                         # Use automatic mixed precision (with cupy)
+  loss_type: "default"               # Loss function type: default, mse, cosine, l1, smooth_l1, bce, kl
+
+# RNN architecture parameters
+architecture:
+  hidden_size: 300                   # Hidden layer size for RNN
+  input_size: 324                     # electricity 320 metr-la 206 pems-bay 324
+  output_size: 1                     # Output dimension (automatically set for electricity dataset)
+
+# WandB logging configuration (currently disabled)
+wandb:
+  use_wandb: true                   # Enable wandb logging
+  wandb_project: "spiking-rnn"   # WandB project name
+  wandb_name: spiking-rnn                   # WandB run name (auto-generated if null)
+  wandb_tags: ["spiking", "rnn", "electricity"] # WandB tags
+  wandb_notes: "Spiking RNN training on electricity dataset" # Run notes
+
+# Label encoding configuration (currently disabled for RNN regression)
+label_encoding:
+  use_label_encoding: false          # Enable Latin Square label encoding
+  encoding_dim: 128                  # Dimension of label encoding
+  encoding_sparsity: 0.3             # Sparsity level (0.0-1.0)

@@ -1,0 +1,109 @@
+# Spiking MLP BSD Configuration
+# Three-term loss with MSE/InfoNCE dynamic scheduling
+
+method:
+  method: "BSD"
+  architecture: "custom"
+  task: "classification"
+  act_F: "relu"
+  act_B: "relu"
+  fw_bn: 0
+  bw_bn: 0
+  bias_init: "zero"
+  weight_init: "default"
+
+dataset:
+  dataset: "MNIST"
+  # dataset: "FashionMNIST"
+  # dataset: "CIFAR10"
+  batchsize: 128
+  num_chn: 1
+  num_classes: 10
+
+architecture:
+  architecture_layers: "784,1024,1024,512,256,10"
+  # architecture_layers: "3072, 4096, 2048, 1024, 512, 10"
+  # architecture_layers: "784,1024,1024,512,256,10"
+  # architecture_layers: "3072, 4096, 1024, 512, 128, 10"
+
+training:
+  epochs: 200
+  lr_F: 0.0001
+  lr_B: 0.0001
+  wd_F: 0.0001
+  wd_B: 0.0001
+  mmt_F: 0.8
+  mmt_B: 0.8
+  
+  # Learning rate scheduling
+  tmax: 200
+  eta_min: 0.0
+  lr_scheduler: "cosine"
+  
+  # Optimizer
+  optimizer: "AdamW"
+  beta1: 0.9
+  beta2: 0.999
+  eps: 0.00000001
+  
+  # Gradient processing
+  GradC: 0
+  grad_clip_F: 0.3
+  grad_clip_B: 0.3
+  
+  # Loss scaling
+  loss_scale_C: 0.5
+  loss_scale_ssl: 0.5
+  filter_target: 0.0
+  
+  # Training settings
+  seed: 994932
+  early_stopping: true
+  patience: 80
+  
+  # Three-Term Loss Configuration
+  use_three_term_loss: true
+  three_term_inv_weight: 1.0
+  three_term_var_weight: 0.0
+  three_term_cov_weight: 0.0
+  three_term_gamma: 1.0
+  three_term_infonce_temperature: 0.1
+  three_term_mse_start_ratio: 0.0
+  three_term_mse_end_ratio: 0.0
+  
+  # ReCo (Relaxed Contrastive) Loss Configuration (点积版本InfoNCE替代，无归一化)
+  three_term_use_relaxed_contrastive: true  # true: use ReCo loss, false: use InfoNCE
+  three_term_reco_lambda: 0.6                # λ parameter for ReCo loss balancing positive/negative terms
+  
+  # WandB Configuration
+  use_wandb: true
+  wandb_project: "bidistill-spiking-mlp"
+  wandb_name: null
+  wandb_tags: ["cifar10", "spiking_mlp", "three_term", "reco_ready"]
+  wandb_notes: "Three-term loss experiment on Spiking MLP with ReCo support"
+
+# Data Augmentation Configuration
+augmentation:
+  use_augment: true
+  augment_magnitude: 2
+
+# Label Encoding Configuration (optional)  
+label_encoding:
+  use_label_encoding: false
+  encoding_dim: 128
+  encoding_sparsity: 0.9
+
+spiking:
+  # Spiking parameters
+  tau: 2.0
+  time_steps: 4
+  v_threshold_forward: 0.2
+  v_threshold_backward: 0.1
+  atan_alpha: 2.0
+  
+  # Pre-LIF feature configuration
+  use_prelif_for_loss: true  # true: use pre-LIF float values for loss, false: use LIF spikes for loss
+  
+  # Backend
+  backend: "torch"
+  amp: false

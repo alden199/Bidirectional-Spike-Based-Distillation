@@ -1,0 +1,96 @@
+method:
+  method: BSD
+  architecture: spiking_cnn_autoencoder
+  task: autoencoder
+  task_transform: same
+  
+  # Spiking parameters
+  time_steps: 4
+  tau: 2.0
+  v_threshold_forward: 0.4
+  v_threshold_backward: 0.4
+  backend: cupy
+  
+  # Surrogate gradient
+  surrogate_function: atan
+  atan_alpha: 2.0
+  
+  # BatchNorm settings
+  fw_bn: 2
+  bw_bn: 2
+  bn_affine: 1
+  bias_init: "zero"
+  
+  # Readout settings
+  use_spike_readout: True
+  use_prelif_for_loss: True
+  readout_expand_factor: 0.25
+  
+  # Three-term loss settings
+  use_relaxed_contrastive: True
+  reco_lambda: 0.05  # Higher lambda for MNIST (simpler dataset)
+  inv_w: 25.0
+  var_w: 0.0  # Add variance regularization
+  cov_w: 0.0  # Add covariance regularization
+  gamma: 1.0
+  mse_start_ratio: 0.0  # Start with MSE guidance
+  mse_end_ratio: 0.0
+  
+  # Dynamic lambda scheduling (cosine annealing)
+  use_lambda_schedule: false
+  lambda_start: 0.01
+  lambda_end: 0.1
+  
+  # Frequency-aware loss settings (分频域损失)
+  use_frequency_aware_loss: false
+  freq_cutoff_ratio: 0.3
+  freq_low_lambda: 0.02
+  freq_high_lambda: 0.15
+
+dataset:
+  dataset: MNIST  # Changed from CIFAR10
+  batchsize: 64  # Larger batch for simpler dataset
+  num_chn: 1      # Grayscale instead of RGB
+  input_size: 28  # 28x28 instead of 32x32
+  use_randaugment: True  # Disable augmentation for cleaner results
+  randaugment_magnitude: 4
+  randaugment_num_ops: 2
+
+training:
+  mode: "train"
+  epochs: 40
+  lr_F: 0.001
+  lr_B: 0.001
+  mmt_F: 0.9
+  mmt_B: 0.9
+  wd_F: 0.00001
+  wd_B: 0.00001
+  warmup: 20
+  tmax: 40
+  eta_min: 0.0
+  optimizer: AdamW
+  GradC: 0
+  loss_scale_C: 1
+  loss_scale_D: 1
+  loss_scale_ssl: 0.5
+  grad_clip_F: 0.2
+  grad_clip_B: 0.2
+  filter_target: 0.
+  seed: 2023
+  
+  # Weight initialization
+  weight_init: normal
+  init_mean: 0.0
+  init_std: 0.02
+  
+  # Loss function selection
+  use_ann_loss: false
+  
+  # Logging
+  use_wandb: false
+  total_epochs: 40
+  save_image_interval: 10
+  fid_interval: 10
+  
+  # No gradient accumulation needed for MNIST
+  gradient_accumulation_steps: 1
