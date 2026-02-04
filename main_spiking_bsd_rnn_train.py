@@ -61,7 +61,7 @@ info = console_logger.info  # Use console logger for important info
 
 # Argument Parser
 parser = argparse.ArgumentParser(description='Spiking BSD Training')
-parser.add_argument('--yaml', type=str, default="./yaml/spiking_rnn/spiking_rnn.yaml", help='Path to the YAML configuration file')
+parser.add_argument('--yaml', type=str, default="yaml/spiking_rnn_bsd.yaml", help='Path to the YAML configuration file')
 
 args, _ = parser.parse_known_args()
 

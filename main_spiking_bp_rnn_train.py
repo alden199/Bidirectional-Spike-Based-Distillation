@@ -54,7 +54,7 @@ info = console_logger.info
 
 # Argument Parser
 parser = argparse.ArgumentParser(description='Spiking RNN BP Training')
-parser.add_argument('--yaml', type=str, default="./yaml/spiking_rnn_bp/spiking_rnn_bp.yaml", 
+parser.add_argument('--yaml', type=str, default="yaml/spiking_rnn_bp.yaml", 
                     help='Path to the YAML configuration file')
 
 args, _ = parser.parse_known_args()
