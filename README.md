@@ -86,3 +86,10 @@ BSD/
 │   ├── dataloaders_rnn.py
 │   └── transforms.py
 └── ...
+```
+
+### Acknowledge
+
+This work is inspired by Counter-Current Learning [NeurIPS 2024] (https://github.com/IandRover/CCL-NeurIPS24) and Dendritic-Localized Learning [ICML 2025] (https://github.com/Lvchangze/Dendritic-Localized-Learning).
+We sincerely thank the authors for their initial contributions and for making their work publicly available.
+
